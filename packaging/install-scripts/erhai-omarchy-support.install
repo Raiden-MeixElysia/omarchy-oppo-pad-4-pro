@@ -1,0 +1,14 @@
+post_install() {
+    # Ensure sensors gate retry drop-in takes effect cleanly
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+
+    # Mask Omarchy btrfs/bootloader-only shutdown ramfs units on ABL ext4 tablets
+    systemctl mask omarchy-shutdown-ramfs.timer omarchy-shutdown-ramfs.service >/dev/null 2>&1 || true
+    systemctl disable snapper-timeline.timer snapper-cleanup.timer >/dev/null 2>&1 || true
+}
+
+post_upgrade() {
+    post_install
+}

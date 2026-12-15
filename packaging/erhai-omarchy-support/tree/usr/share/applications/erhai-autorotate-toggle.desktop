@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Toggle Auto-Rotation
+Name[zh_CN]=屏幕自动旋转开关
+Comment=Lock or unlock tablet screen rotation
+Comment[zh_CN]=锁定或解锁平板屏幕自动旋转
+Exec=/usr/bin/erhai-autorotate-toggle
+Icon=preferences-desktop-display
+Terminal=false
+Categories=System;Settings;

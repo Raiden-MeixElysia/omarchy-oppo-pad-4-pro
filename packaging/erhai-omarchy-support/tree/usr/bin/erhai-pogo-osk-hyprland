@@ -1,0 +1,55 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# OPPO Pad 4 Pro / erhai: toggle squeekboard OSK automatically on pogo keyboard attach/detach.
+ATTACH_GLOB=${ERHAI_POGO_ATTACH_GLOB:-/sys/bus/serial/drivers/oneplus-pogo-kbd/*/attached}
+POLL_S=${ERHAI_POGO_POLL_S:-1}
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+MANUAL_FLAG="$RUNTIME_DIR/erhai-osk-manual"
+last=
+
+have_osk() { command -v squeekboard >/dev/null 2>&1; }
+
+pogo_attached() {
+  for f in $ATTACH_GLOB; do
+    [ -r "$f" ] || continue
+    v=$(cat "$f" 2>/dev/null)
+    case "$v" in
+      1) return 0 ;;
+      0) return 1 ;;
+    esac
+  done
+  # Fallback: inspect input device names for the OnePlus/OPPO magnetic pogo keyboard
+  for n in /sys/class/input/input*/name; do
+    [ -r "$n" ] || continue
+    case "$(cat "$n" 2>/dev/null)" in
+      *pogo*|*Pogo*|*OPD*Keyboard*|*OnePlus*Keyboard*|*OPPO*Keyboard*)
+        return 0
+        ;;
+    esac
+  done
+  return 1
+}
+
+while :; do
+  if pogo_attached; then
+    state=attached
+  else
+    state=detached
+  fi
+
+  if [ "$state" != "$last" ]; then
+    last=$state
+    rm -f "$MANUAL_FLAG"
+    case "$state" in
+      attached)
+        pkill -x squeekboard 2>/dev/null || true
+        ;;
+      detached)
+        if have_osk && ! pgrep -x squeekboard >/dev/null 2>&1; then
+          setsid squeekboard >/dev/null 2>&1 &
+        fi
+        ;;
+    esac
+  fi
+  sleep "$POLL_S"
+done

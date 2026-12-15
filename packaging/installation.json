@@ -1,0 +1,19 @@
+{
+  "device": "OPPO Pad 4 Pro (OPD2409) / OnePlus Pad 2 Pro (OPD2413)",
+  "omarchy_version": "4.6.1",
+  "tested_firmware_fingerprints": [
+    "OPPO/OPD2409/OP615CL1:16/AP3A.240617.008/V.32944c8-cc393b-cc393a:user/release-keys",
+    "OPPO/OPD2409/OP615CL1:16/AP3A.240617.008/V.48914b4-246d862-246d863:user/release-keys",
+    "OnePlus/OPD2413/OP615EL1:16/AP3A.240617.008/V.54cdc84-304c441-307540c:user/release-keys",
+    "OnePlus/OPD2413/OP615EL1:16/AP3A.240617.008/V.55b3cb5-2fe3128-2fe3127:user/release-keys"
+  ],
+  "supported_models": [
+    "OPD2409",
+    "OPD2413"
+  ],
+  "supported_prjnames": [
+    "24924",
+    "24926"
+  ],
+  "layout": "Existing linux_rootfs and linux_data partitions, active slot A"
+}

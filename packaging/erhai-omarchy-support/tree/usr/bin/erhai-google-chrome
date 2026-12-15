@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Adreno 830 (freedreno) Wayland UI corruption workaround scoped exclusively to Chrome.
+# Keeps Omarchy's omarchy-launch-browser / omarchy-launch-webapp single-token Exec= parsing intact.
+export FD_MESA_DEBUG="${FD_MESA_DEBUG:+${FD_MESA_DEBUG},}flush"
+exec /usr/bin/google-chrome-stable "$@"

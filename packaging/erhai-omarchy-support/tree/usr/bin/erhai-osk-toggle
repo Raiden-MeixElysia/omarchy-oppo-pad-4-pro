@@ -1,0 +1,13 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Manually toggle the Wayland on-screen keyboard (squeekboard).
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+touch "$RUNTIME_DIR/erhai-osk-manual"
+
+if pgrep -x squeekboard >/dev/null 2>&1; then
+  pkill -x squeekboard 2>/dev/null || true
+else
+  if command -v squeekboard >/dev/null 2>&1; then
+    setsid squeekboard >/dev/null 2>&1 &
+  fi
+fi

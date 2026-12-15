@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Switch to Android (ColorOS)
+Name[zh_CN]=切换到 Android (ColorOS)
+Comment=Reboot OPPO Pad 4 Pro into Android
+Comment[zh_CN]=重启并切换回 ColorOS 安卓系统
+Exec=pkexec /usr/bin/erhai-switch to-android
+Icon=system-reboot
+Terminal=false
+Categories=System;

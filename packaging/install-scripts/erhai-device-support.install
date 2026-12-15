@@ -1,0 +1,96 @@
+post_install() {
+    local sleep_targets="sleep.target suspend.target hibernate.target hybrid-sleep.target"
+    local units="erhai-bt-address-generate.service erhai-bt-address.service erhai-wifi-address-generate.service erhai-chassis.service erhai-physical-platform.service erhai-cover.service erhai-pen.service tablet-charge-sample.timer tablet-charge-events.service"
+
+    if [ -L /etc/systemd/system/multi-user.target.wants/erhai-pen.service ] || \
+       [ -e /etc/systemd/system/multi-user.target.wants/erhai-pen.service ]; then
+        rm -f /etc/systemd/system/multi-user.target.wants/erhai-pen.service
+    fi
+
+    for u in $units; do
+        systemctl unmask "$u" >/dev/null 2>&1 || true
+        systemctl enable "$u" >/dev/null 2>&1 || true
+    done
+
+    # Keyboard cover and stylus keymaps ship as hwdb entries, which live in
+    # the compiled database rather than the rules udevd watches.
+    if command -v systemd-hwdb >/dev/null 2>&1; then
+        systemd-hwdb update >/dev/null 2>&1 || true
+    fi
+
+    if command -v udevadm >/dev/null 2>&1; then
+        udevadm control --reload >/dev/null 2>&1 || true
+        mdss=/sys/bus/platform/devices/ae00000.display-subsystem/power/control
+        if [ -w "$mdss" ]; then
+            echo auto > "$mdss" || true
+        fi
+        for event in /sys/bus/hid/devices/0005:22D9:3869.*/input/input*/event* \
+            /sys/bus/hid/devices/0005:21CE:B907.*/input/input*/event* \
+            /sys/bus/hid/devices/0005:330A:0001.*/input/input*/event*; do
+            [ -e "$event/uevent" ] || continue
+            udevadm trigger --action=change "$event" >/dev/null 2>&1 || true
+        done
+    fi
+
+    if command -v sysctl >/dev/null 2>&1 && [ -f /usr/lib/sysctl.d/50-erhai-uclamp.conf ]; then
+        sysctl -p /usr/lib/sysctl.d/50-erhai-uclamp.conf >/dev/null 2>&1 || true
+    fi
+
+    systemctl unmask $sleep_targets >/dev/null 2>&1 || true
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+        if systemctl is-enabled --quiet tuned-ppd.service 2>/dev/null; then
+            systemctl restart tuned-ppd.service >/dev/null 2>&1 || true
+        fi
+        systemctl start erhai-bt-address-generate.service erhai-bt-address.service erhai-wifi-address-generate.service erhai-chassis.service >/dev/null 2>&1 || true
+        systemctl restart erhai-cover.service >/dev/null 2>&1 || true
+        if systemctl is-active --quiet bluetooth.service; then
+            systemctl restart erhai-pen.service >/dev/null 2>&1 || true
+            bt_pid=$(systemctl show -p MainPID --value bluetooth.service 2>/dev/null || echo 0)
+            case "$bt_pid" in
+                ''|*[!0-9]*) bt_pid=0 ;;
+            esac
+            if [ "$bt_pid" -gt 0 ] && \
+               ! tr '\0' ' ' < "/proc/$bt_pid/cmdline" 2>/dev/null | grep -q -- '--experimental'; then
+                echo "erhai-device-support: restart bluetooth.service (or reboot) to enable --experimental for new stylus pairing" >&2
+            fi
+        fi
+        # Retire the exclusive evdev grab; KDE PowerDevil owns the power button.
+        systemctl stop 'erhai-power-key@*.service' >/dev/null 2>&1 || true
+    fi
+
+    if command -v erhai-wifi-address >/dev/null 2>&1; then
+        erhai-wifi-address --apply >/dev/null 2>&1 || true
+    fi
+
+    if command -v update-desktop-database >/dev/null 2>&1; then
+        update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true
+    fi
+}
+
+post_upgrade() {
+    post_install
+}
+
+pre_remove() {
+    local units="erhai-cover.service erhai-bt-address.service erhai-bt-address-generate.service erhai-wifi-address-generate.service erhai-chassis.service erhai-physical-platform.service erhai-pen.service tablet-charge-sample.timer tablet-charge-events.service"
+    if [ -d /run/systemd/system ]; then
+        systemctl stop erhai-cover.service >/dev/null 2>&1 || true
+        systemctl stop 'erhai-power-key@*.service' >/dev/null 2>&1 || true
+    fi
+    systemctl disable $units >/dev/null 2>&1 || true
+}
+
+post_remove() {
+    rm -f /var/lib/tablet-charge/behaviour /var/lib/erhai-pen/address /var/lib/erhai-pen/pen_type 2>/dev/null || true
+    rmdir /var/lib/tablet-charge /var/lib/erhai-pen 2>/dev/null || true
+    if command -v systemd-hwdb >/dev/null 2>&1; then
+        systemd-hwdb update >/dev/null 2>&1 || true
+    fi
+    if command -v udevadm >/dev/null 2>&1; then
+        udevadm control --reload >/dev/null 2>&1 || true
+    fi
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+}

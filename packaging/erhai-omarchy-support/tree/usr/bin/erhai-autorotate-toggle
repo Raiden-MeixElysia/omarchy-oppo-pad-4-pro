@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Toggle screen auto-rotation lock on OPPO Pad 4 Pro (erhai).
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+LOCK_FILE="$RUNTIME_DIR/erhai-autorotate-locked"
+
+if [ -f "$LOCK_FILE" ]; then
+  rm -f "$LOCK_FILE"
+  MSG="屏幕自动旋转已开启"
+else
+  touch "$LOCK_FILE"
+  MSG="屏幕方向已锁定"
+fi
+
+if command -v omarchy-notification-send >/dev/null 2>&1; then
+  omarchy-notification-send "OPPO Pad 4 Pro" "$MSG"
+elif command -v notify-send >/dev/null 2>&1; then
+  notify-send "OPPO Pad 4 Pro" "$MSG"
+fi

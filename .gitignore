@@ -1,0 +1,38 @@
+# Private per-device backups & flashing workspaces (NEVER commit!)
+/device-backup*/
+/flash-*/
+/http-serve/
+/out-install*/
+/work/
+/refs/
+/keys/
+
+# Build outputs, caches, and release artifacts (too large / regenerated from source)
+/release/
+/out/
+/cache/
+/kernel/
+*.img
+*.simg
+*.raw
+*.squashfs
+*.squashfs.part*
+*.pkg.tar.zst
+*.pkg.tar.xz
+*.deb
+*.apk
+*.bin
+*.tar
+*.tar.gz
+*.tar.xz
+*.zip
+*.pem
+*.key
+*.log
+
+# Python / OS noise
+__pycache__/
+*.py[cod]
+*.egg-info/
+.DS_Store
+Thumbs.db

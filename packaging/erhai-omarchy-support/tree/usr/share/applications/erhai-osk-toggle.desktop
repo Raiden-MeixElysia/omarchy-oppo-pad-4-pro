@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=On-Screen Keyboard
+Name[zh_CN]=屏幕键盘开关 (OSK)
+Comment=Show or hide the tablet on-screen keyboard
+Comment[zh_CN]=手动显示或隐藏平板虚拟键盘
+Exec=/usr/bin/erhai-osk-toggle
+Icon=input-keyboard
+Terminal=false
+Categories=Utility;

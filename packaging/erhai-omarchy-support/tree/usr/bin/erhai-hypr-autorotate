@@ -1,0 +1,149 @@
+#!/usr/bin/python3
+# SPDX-License-Identifier: GPL-2.0-only
+"""Auto-rotate the OPPO Pad 4 Pro (erhai) internal DSI-1 panel in Hyprland via SensorProxy.
+
+Pauses rotation while the magnetic pogo keyboard is attached or when the user
+has enabled rotation lock via erhai-autorotate-toggle.
+"""
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib
+
+SENSOR_BUS = "net.hadess.SensorProxy"
+SENSOR_PATH = "/net/hadess/SensorProxy"
+SENSOR_IFACE = "net.hadess.SensorProxy"
+
+ORIENTATION_TO_TRANSFORM = {
+    "normal": 0,
+    "left-up": 1,
+    "bottom-up": 2,
+    "right-up": 3,
+}
+
+
+def lock_file_path():
+    runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    return os.path.join(runtime, "erhai-autorotate-locked")
+
+
+def pogo_attached():
+    for path in glob.glob("/sys/bus/serial/drivers/oneplus-pogo-kbd/*/attached"):
+        try:
+            if open(path, encoding="utf-8").read().strip() == "1":
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def get_internal_monitor():
+    if not shutil.which("hyprctl"):
+        return None
+    try:
+        res = subprocess.run(
+            ["hyprctl", "-j", "monitors"],
+            capture_output=True, text=True, timeout=3,
+        )
+        if res.returncode != 0 or not res.stdout.strip():
+            return None
+        monitors = json.loads(res.stdout)
+        for m in monitors:
+            if str(m.get("name", "")).startswith(("DSI-", "eDP-", "LVDS-")):
+                return m
+    except Exception:
+        return None
+    return None
+
+
+class HyprAutoRotate:
+    def __init__(self):
+        self.last_transform = None
+        self.bus = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+        self.proxy = Gio.DBusProxy.new_sync(
+            self.bus, Gio.DBusProxyFlags.NONE, None,
+            SENSOR_BUS, SENSOR_PATH, SENSOR_IFACE, None,
+        )
+        try:
+            self.proxy.call_sync("ClaimAccelerometer", None, Gio.DBusCallFlags.NONE, 2000, None)
+        except GLib.Error:
+            pass
+
+        self.bus.signal_subscribe(
+            SENSOR_BUS, "org.freedesktop.DBus.Properties", "PropertiesChanged",
+            SENSOR_PATH, None, Gio.DBusSignalFlags.NONE,
+            self.on_props_changed, None,
+        )
+        # Apply initial orientation shortly after Hyprland settles
+        GLib.timeout_add(1500, self._initial_apply)
+
+    def _initial_apply(self):
+        self.apply_current()
+        return False
+
+    def on_props_changed(self, _conn, _sender, _path, _iface, _signal, params):
+        _iface_name, changed, _invalidated = params.unpack()
+        if "AccelerometerOrientation" in changed:
+            self.apply_orientation(changed["AccelerometerOrientation"])
+
+    def apply_current(self):
+        try:
+            prop = self.proxy.get_cached_property("AccelerometerOrientation")
+            if prop:
+                self.apply_orientation(prop.get_string())
+        except Exception:
+            pass
+
+    def apply_orientation(self, orientation):
+        if os.path.exists(lock_file_path()):
+            return
+        if pogo_attached():
+            # Keep landscape (transform 0) while docked in keyboard folio
+            transform = 0
+        else:
+            transform = ORIENTATION_TO_TRANSFORM.get(orientation)
+            if transform is None:
+                return
+
+        if transform == self.last_transform:
+            return
+
+        mon = get_internal_monitor()
+        if not mon:
+            return
+
+        name = mon["name"]
+        scale = mon.get("scale", 2)
+        if not scale or scale <= 0:
+            scale = 2
+        batch = (
+            f"keyword monitor {name},preferred,auto,{scale},transform,{transform} ; "
+            f"keyword input:touchdevice:output {name} ; "
+            f"keyword input:touchdevice:transform {transform} ; "
+            f"keyword input:tablet:output {name} ; "
+            f"keyword input:tablet:transform {transform}"
+        )
+        try:
+            subprocess.run(["hyprctl", "--batch", batch], check=False, timeout=3,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.last_transform = transform
+        except Exception as exc:
+            print(f"erhai-hypr-autorotate: {exc}", file=sys.stderr, flush=True)
+
+
+def main():
+    if not os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
+        return
+    HyprAutoRotate()
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    main()
