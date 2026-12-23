@@ -344,6 +344,12 @@ WantedBy=multi-user.target
 EOF
 mkdir -p "$ROOT/etc/systemd/system/multi-user.target.wants"
 ln -sf ../erhai-pacman-key-init.service "$ROOT/etc/systemd/system/multi-user.target.wants/erhai-pacman-key-init.service"
+# Arch Linux ARM ships a well-known root password; administration goes through sudo instead.
+sed -i 's|^root:[^:]*:|root:!:|' "$ROOT/etc/shadow"
+# Leftovers of the build host: its DNS server and its host name.
+rm -f "$ROOT/etc/resolv.conf"
+: > "$ROOT/etc/resolv.conf"
+rm -rf "$ROOT/home/$USERNAME/.config/pulse"
 if compgen -G "$ROOT/etc/ssh/ssh_host_*" >/dev/null; then
     echo "SSH host keys leaked into generic rootfs" >&2
     exit 1
