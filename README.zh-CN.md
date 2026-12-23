@@ -14,7 +14,7 @@
 |---|---|---|
 | **桌面与系统** | ✅ 已实机验证 | 官方 **Omarchy 4.6.2**（`omarchy-4.6.2-1`、`omarchy-settings-4.6.2-1`、Hyprland 0.57.2、Quickshell、`greetd` 自动登录） |
 | **Linux 内核** | ✅ 已实机验证 | `yzddmr6/linux-sm8750`（`v7.4-rc2`, `e87020348141`）+ `chinaozy` 7 个社区补丁（HDMI codec、ASoC 6 扬声器、CPS8601 手写笔无线充电、NT36536 `pen_type`） |
-| **显示与 GPU** | ✅ 已实机验证 | 3392×2400（`DSI-1` `2x` HiDPI 缩放）+ Adreno 830 定制 Mesa 26.2.6（`erhai-mesa`, `glvnd=enabled`, Freedreno / Turnip Vulkan 1.4）+ Chrome 专属 Wayland 花屏修复（`/usr/bin/erhai-google-chrome`） |
+| **显示与 GPU** | ✅ 已实机验证 | 3392×2400（`DSI-1` `2x` HiDPI 缩放）+ Adreno 830 定制 Mesa 26.2.6（`erhai-mesa`, `glvnd=enabled`, Freedreno / Turnip Vulkan 1.4）+ Chrome 经 Zink/Turnip 渲染（`/usr/bin/erhai-google-chrome`）：硬件加速正常，GPU 进程不再崩溃 |
 | **视频硬解** | ✅ 已实机验证 | 高通 Iris VPU 3.5 VA-API 硬件解码（`erhai-iris-vaapi` + `erhai-video-defaults`） |
 | **触控 / 手写笔 / 键盘** | ✅ 已实机验证 | 多点触控（`NVTCapacitiveTouchScreen`）、手写笔（`NVTCapacitivePen`）、官方磁吸键盘/触控板/合盖休眠、磁吸键盘插拔自动开关 `squeekboard` 虚拟键盘（`Super+Shift+K`） |
 | **传感器与自动旋转** | ✅ 已实机验证 | 高通 SSC 传感器（`erhai-sensors` + `erhai-sensors-gate` 启动重试）+ Hyprland 自动旋转（`Super+Shift+R`，接磁吸键盘自动锁定横屏） |
@@ -37,8 +37,8 @@
 
 **512 GB 机型默认最大化 Omarchy 分区方案**（保留原厂系统分区不动）：
 - **Android `userdata`**：默认 **`24 GiB`**（安全余量充足，可通过 `--android-gib` 自定义，上游最小安全底线 `16 GiB`）
-- **Omarchy `linux_rootfs` (`/`)**：默认 **`80 GiB`**（可通过 `--root-gib` 自定义）
-- **Omarchy `linux_data` (`/home`)**：剩余全部约 **`355.9 GiB`**
+- **Omarchy `linux_rootfs` (`/`)**：默认 **`40 GiB`**（可通过 `--root-gib` 自定义）
+- **Omarchy `linux_data` (`/home`)**：剩余全部约 **`395.9 GiB`**
 - **Omarchy 合计可用**：**约 `435.9 GiB`（≈ `468.0 GB`）**
 
 ---
@@ -48,6 +48,7 @@
 | 文档 | 简体中文 | English |
 |---|---|---|
 | **刷机与双系统完整教程**（含路线 A `fbd` 强解实机流程 + 路线 B 工程 ABL 流程 + 救援回滚） | [docs/FLASHING.zh-CN.md](docs/FLASHING.zh-CN.md) | [docs/FLASHING.md](docs/FLASHING.md) |
+| **重刷与只装 Omarchy**（平板已有 `linux_rootfs`，不需要 Android） | [docs/REFLASHING.zh-CN.md](docs/REFLASHING.zh-CN.md) | [docs/REFLASHING.md](docs/REFLASHING.md) |
 | **从零构建刷机包教程**（WSL2 / Ubuntu Linux 全流程编译） | [docs/BUILDING.zh-CN.md](docs/BUILDING.zh-CN.md) | [docs/BUILDING.md](docs/BUILDING.md) |
 | **硬件差异与 Omarchy 4.6.2 适配技术说明** | [docs/ADAPTATION.zh-CN.md](docs/ADAPTATION.zh-CN.md) | [docs/ADAPTATION.md](docs/ADAPTATION.md) |
 

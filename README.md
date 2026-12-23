@@ -14,7 +14,7 @@ Complete **Omarchy 4.6.2** (Arch Linux ARM `aarch64` + Hyprland 0.57.2 + Quicksh
 |---|---|---|
 | **Desktop & OS** | ✅ Verified | Official **Omarchy 4.6.2** (`omarchy-4.6.2-1`, `omarchy-settings-4.6.2-1`, Hyprland 0.57.2, Quickshell, `greetd` autologin) |
 | **Linux Kernel** | ✅ Verified | `yzddmr6/linux-sm8750` (`v7.4-rc2`, `e87020348141`) + 7 `chinaozy` patches (HDMI codec, ASoC 6-speaker, CPS8601 pen charging, NT36536 `pen_type`) |
-| **Display & GPU** | ✅ Verified | 3392×2400 (`DSI-1`, `2x` HiDPI scaling) + Adreno 830 custom Mesa 26.2.6 (`erhai-mesa`, `glvnd=enabled`, Freedreno + Turnip Vulkan 1.4) + scoped Chrome Wayland corruption workaround (`erhai-google-chrome`) |
+| **Display & GPU** | ✅ Verified | 3392×2400 (`DSI-1`, `2x` HiDPI scaling) + Adreno 830 custom Mesa 26.2.6 (`erhai-mesa`, `glvnd=enabled`, Freedreno + Turnip Vulkan 1.4) + Chrome on Zink/Turnip (`erhai-google-chrome`): hardware acceleration on, no GPU process crashes |
 | **Video Decode** | ✅ Verified | Qualcomm Iris VPU 3.5 VA-API hardware decode (`erhai-iris-vaapi` + `erhai-video-defaults`) |
 | **Touch, Stylus & Keyboard** | ✅ Verified | Multi-touch (`NVTCapacitiveTouchScreen`), stylus (`NVTCapacitivePen`), official magnetic pogo keyboard / trackpad / lid sleep, auto `squeekboard` OSK (`Super+Shift+K`) |
 | **Sensors & Auto-Rotate** | ✅ Verified | Qualcomm SSC (`erhai-sensors` + `erhai-sensors-gate` retry drop-in) + Hyprland auto-rotation (`Super+Shift+R`, auto-locks landscape when pogo keyboard attached) |
@@ -37,8 +37,8 @@ This project uses **ABL native direct boot** (AVB RSA-4096 signed GKI v4 boot tr
 
 Default **512 GB** layout gives almost the entire UFS drive to Omarchy while keeping ColorOS 16 comfortably bootable:
 - **Android `userdata`**: `24 GiB` (default, customizable via `--android-gib`, tested floor `16 GiB`)
-- **Omarchy `linux_rootfs` (`/`)**: `80 GiB` (customizable via `--root-gib`)
-- **Omarchy `linux_data` (`/home`)**: remaining ~`355.9 GiB`
+- **Omarchy `linux_rootfs` (`/`)**: `40 GiB` (customizable via `--root-gib`)
+- **Omarchy `linux_data` (`/home`)**: remaining ~`395.9 GiB`
 - **Total Omarchy space**: **~`435.9 GiB` (≈ `468.0 GB`)**
 
 ---
@@ -48,6 +48,7 @@ Default **512 GB** layout gives almost the entire UFS drive to Omarchy while kee
 | Guide | English | 简体中文 |
 |---|---|---|
 | **Flashing & Dual-Boot Guide** (Route A `fbd` + Route B Engineering ABL + Recovery) | [docs/FLASHING.md](docs/FLASHING.md) | [docs/FLASHING.zh-CN.md](docs/FLASHING.zh-CN.md) |
+| **Reflashing & Omarchy-Only Install** (existing `linux_rootfs`, no Android needed) | [docs/REFLASHING.md](docs/REFLASHING.md) | [docs/REFLASHING.zh-CN.md](docs/REFLASHING.zh-CN.md) |
 | **Build From Source Guide** (WSL2 / Ubuntu Linux end-to-end build) | [docs/BUILDING.md](docs/BUILDING.md) | [docs/BUILDING.zh-CN.md](docs/BUILDING.zh-CN.md) |
 | **Hardware & Omarchy 4.6.2 Adaptation Notes** | [docs/ADAPTATION.md](docs/ADAPTATION.md) | [docs/ADAPTATION.zh-CN.md](docs/ADAPTATION.zh-CN.md) |
 

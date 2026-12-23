@@ -163,7 +163,7 @@ def phase_partition(args):
     names = {int(n): name for n, _, _, _, name in entries}
     ud_nums = [n for n, name in names.items() if name == 'userdata']
     if len(ud_nums) != 1 or any(n > ud_nums[0] for n in names) or 'linux_rootfs' in names.values():
-        raise RuntimeError('Disk does not have stock userdata as its last partition; refusing to repartition')
+        raise RuntimeError('Disk does not have stock userdata as its last partition; refusing to repartition. To reflash an existing installation see docs/REFLASHING.md')
     ud_num = ud_nums[0]
 
     last = int(re.search(r'last usable sector is (\d+)', table)[1])
@@ -178,7 +178,7 @@ def phase_partition(args):
     if args.android_gib < 12:
         raise RuntimeError('--android-gib must be at least 12 GiB (16-24 GiB recommended)')
     if args.root_gib < 28:
-        raise RuntimeError('--root-gib must be at least 28 GiB (60-80 GiB recommended)')
+        raise RuntimeError('--root-gib must be at least 28 GiB (40 GiB or more recommended)')
 
     android_end = start + args.android_gib * GIB // SECTOR - 1
     root_start = (android_end + ALIGNMENT_SECTORS) // ALIGNMENT_SECTORS * ALIGNMENT_SECTORS
@@ -301,7 +301,7 @@ def main():
     parser.add_argument('--backup-dir', type=Path, default=Path('device-backup'), help='Directory for per-device stock backups')
     parser.add_argument('--flash-dir', type=Path, default=Path('flash-images'), help='Directory containing linux_rootfs.simg & linux_data.simg')
     parser.add_argument('--android-gib', type=int, default=24, help='Android userdata size in GiB (default: 24 GiB)')
-    parser.add_argument('--root-gib', type=int, default=80, help='Omarchy / (linux_rootfs) size in GiB (default: 80 GiB)')
+    parser.add_argument('--root-gib', type=int, default=40, help='Omarchy / (linux_rootfs) size in GiB (default: 40 GiB)')
     parser.add_argument('--erase-android', action='store_true', help='Confirm GPT split and userdata erasure')
     args = parser.parse_args()
 

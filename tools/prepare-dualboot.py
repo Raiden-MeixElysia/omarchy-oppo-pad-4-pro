@@ -40,7 +40,7 @@ DISK_PROFILES = (
         'min_disk_gib': 450,
         'max_disk_gib': 512,
         'android_gib': 24,
-        'root_gib': 80,
+        'root_gib': 40,
         'min_data_gib': 128,
     },
     {
@@ -49,7 +49,7 @@ DISK_PROFILES = (
         'min_disk_gib': 200,
         'max_disk_gib': 256,
         'android_gib': 16,
-        'root_gib': 60,
+        'root_gib': 40,
         'min_data_gib': 48,
     },
 )
@@ -250,7 +250,7 @@ def main():
         '--root-gib',
         type=int,
         default=None,
-        help='Linux rootfs (/) size in GiB (default 80 GiB on 512 GB SKU, 60 GiB on 256 GB SKU; remaining space goes to /home)',
+        help='Linux rootfs (/) size in GiB (default 40 GiB; remaining space goes to /home)',
     )
     parser.add_argument('--backup-dir', type=Path, default=Path('/run'), help='Directory to write GPT backup')
     parser.add_argument(
