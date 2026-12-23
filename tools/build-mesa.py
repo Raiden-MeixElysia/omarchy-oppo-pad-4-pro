@@ -30,6 +30,8 @@ from lib.arch_workspace import ARCH_REPO, WS, die, fetch, require_upstream, sha2
 UPSTREAM = require_upstream()
 MESA_SHARED = UPSTREAM / 'packaging/mesa/shared'
 INPUTS = MESA_SHARED / 'mesa'
+# Bump when Arch build options change without an upstream erhai-mesa revision.
+PKGREL = 2
 
 MESA_ARCH_DEPS = (
     'glibc',
@@ -184,7 +186,7 @@ def main():
             '--wrap-mode=nofallback',
             '-Db_ndebug=true',
             '-Db_lto=false',
-            '-Dgallium-drivers=freedreno,softpipe',
+            '-Dgallium-drivers=freedreno,softpipe,zink',
             '-Degl=enabled',
             '-Dgbm=enabled',
             '-Dgles1=disabled',
@@ -259,7 +261,7 @@ def main():
         shutil.copy2(src / 'docs/license.rst', doc / 'LICENSE')
 
         rev = (UPSTREAM / 'packaging/erhai-mesa/VERSION').read_text().strip()
-        pkgver = f'{lock["version"]}+erhai{rev}-1'
+        pkgver = f'{lock["version"]}+erhai{rev}-{PKGREL}'
         pkg_file = output / f'erhai-mesa-{pkgver}-aarch64.pkg.tar.zst'
         install_script = (ARCH_REPO / 'packaging/install-scripts/erhai-mesa.install').read_text()
         build_pkg_tar_zst(
@@ -271,7 +273,7 @@ def main():
             arch='aarch64',
             epoch=epoch,
             licenses=('MIT', 'BSD-3-Clause'),
-            depends=('glibc', 'libdrm', 'libglvnd', 'wayland', 'libx11', 'libxcb', 'libxshmfence', 'expat', 'zlib', 'zstd', 'libdisplay-info'),
+            depends=('glibc', 'libdrm', 'libglvnd', 'wayland', 'libx11', 'libxcb', 'libxshmfence', 'expat', 'zlib', 'zstd', 'libdisplay-info', 'vulkan-icd-loader'),
             provides=('vulkan-driver', 'vulkan-freedreno'),
             conflicts=('vulkan-freedreno',),
             install_script=install_script,

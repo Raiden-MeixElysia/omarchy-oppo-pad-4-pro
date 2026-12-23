@@ -1,6 +1,8 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-2.0-only
-# Adreno 830 (freedreno) Wayland UI corruption workaround scoped exclusively to Chrome.
+# Adreno 830: run Chrome's OpenGL through Zink on Turnip instead of freedreno, which corrupts
+# Chrome's Wayland UI. FD_MESA_DEBUG=flush is not an alternative: it crashes the GPU process.
+# Needs erhai-mesa built with the zink Gallium driver (26.2.6+erhai16-2 or later).
 # Keeps Omarchy's omarchy-launch-browser / omarchy-launch-webapp single-token Exec= parsing intact.
-export FD_MESA_DEBUG="${FD_MESA_DEBUG:+${FD_MESA_DEBUG},}flush"
+export MESA_LOADER_DRIVER_OVERRIDE="${MESA_LOADER_DRIVER_OVERRIDE:-zink}"
 exec /usr/bin/google-chrome-stable "$@"
