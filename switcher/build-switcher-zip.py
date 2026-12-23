@@ -38,10 +38,10 @@ def main():
     module_prop = (
         'id=erhai_switch\n'
         'name=Oppomarchy dual boot switch (OPD2409/erhai)\n'
-        'version=v4.6.1-opd2409\n'
+        'version=v4.6.2-opd2409\n'
         'versionCode=10\n'
         'author=yzddmr6, shenlei99132, oppomarchy\n'
-        'description=Reboot OPPO Pad 4 Pro (OPD2409) / OnePlus Pad 2 Pro (OPD2413) into Omarchy 4.6.1 Linux by rotating the active slot boot triplet.\n'
+        'description=Reboot OPPO Pad 4 Pro (OPD2409) / OnePlus Pad 2 Pro (OPD2413) into Omarchy 4.6.2 Linux by rotating the active slot boot triplet.\n'
     )
 
     action_sh = args.action.read_text().replace('\r\n', '\n')

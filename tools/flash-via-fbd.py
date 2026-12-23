@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Backup, partition, flash, and switch Omarchy 4.6.1 on OPPO Pad 4 Pro (OPD2409)
+"""Backup, partition, flash, and switch Omarchy 4.6.2 on OPPO Pad 4 Pro (OPD2409)
 using Android KernelSU Root + fastbootd (fbd) — no Bootloader Fastboot or
 engineering ABL required.
 
@@ -14,7 +14,7 @@ Phases:
              is active, flash linux_rootfs.simg & linux_data.simg in fastbootd,
              reboot to Android, and run `erhai-switch verify`.
   switch     Run `erhai-switch to-ubuntu` to write the signed Omarchy boot triplet
-             and reboot into Omarchy 4.6.1.
+             and reboot into Omarchy 4.6.2.
 """
 import argparse
 import hashlib
@@ -282,7 +282,7 @@ def phase_flash(args):
     print(ver.stdout + ver.stderr, flush=True)
     if ver.returncode != 0:
         raise RuntimeError('erhai-switch verify failed!')
-    print('[flash] Verification PASSED! Run --phase switch to boot into Omarchy 4.6.1.', flush=True)
+    print('[flash] Verification PASSED! Run --phase switch to boot into Omarchy 4.6.2.', flush=True)
 
 
 def phase_switch(args):

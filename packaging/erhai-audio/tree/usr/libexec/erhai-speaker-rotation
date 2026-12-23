@@ -154,7 +154,7 @@ class SpeakerRotation:
         return None
 
     def internal_transform(self):
-        # 1. Try Hyprland (Omarchy 4.6.1 primary compositor)
+        # 1. Try Hyprland (Omarchy 4.6.2 primary compositor)
         hypr_t = self._hyprland_transform()
         if hypr_t is not None:
             return hypr_t

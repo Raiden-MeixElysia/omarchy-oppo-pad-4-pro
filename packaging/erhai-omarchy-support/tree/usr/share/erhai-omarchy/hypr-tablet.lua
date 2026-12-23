@@ -1,4 +1,4 @@
--- OPPO Pad 4 Pro (OPD2409 / erhai) tablet defaults for Omarchy 4.6.1 (Hyprland)
+-- OPPO Pad 4 Pro (OPD2409 / erhai) tablet defaults for Omarchy 4.6.2 (Hyprland)
 -- Loaded from ~/.config/hypr/hyprland.lua after Omarchy defaults.
 
 -- 3392x2400 internal panel at crisp 2x HiDPI scaling (1696x1200 logical).

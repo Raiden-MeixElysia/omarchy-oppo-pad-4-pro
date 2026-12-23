@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-only
-# Private per-device installation staging for OPPO Pad 4 Pro (OPD2409) + Omarchy 4.6.1.
+# Private per-device installation staging for OPPO Pad 4 Pro (OPD2409) + Omarchy 4.6.2.
 set -euo pipefail
 root_bytes=$1
 home_bytes=$2

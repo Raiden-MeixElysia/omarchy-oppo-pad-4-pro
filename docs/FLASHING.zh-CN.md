@@ -1,4 +1,4 @@
-# OPPO Pad 4 Pro（`OPD2409`）刷入 Omarchy 4.6.1 完整教程
+# OPPO Pad 4 Pro（`OPD2409`）刷入 Omarchy 4.6.2 完整教程
 
 [English](FLASHING.md) | **简体中文**
 
@@ -139,13 +139,13 @@ python3 tools/flash-via-fbd.py \
   --flash-dir flash-images \
   --phase flash
 
-# 2. 写入 AVB 签名的 Omarchy 4.6.1 启动三件套并重启进入 Omarchy！
+# 2. 写入 AVB 签名的 Omarchy 4.6.2 启动三件套并重启进入 Omarchy！
 python3 tools/flash-via-fbd.py \
   --serial "$SERIAL" \
   --phase switch
 ```
 
-等待约 15–30 秒，平板将直接点亮并自动登录进入 **Omarchy 4.6.1** 桌面！
+等待约 15–30 秒，平板将直接点亮并自动登录进入 **Omarchy 4.6.2** 桌面！
 
 ---
 
@@ -202,7 +202,7 @@ python3 tools/flash-via-fbd.py \
 
 ---
 
-## 首次进入 Omarchy 4.6.1 与日常操作
+## 首次进入 Omarchy 4.6.2 与日常操作
 
 - **默认账户**：`omarchy` / `omarchy`（已配置 `greetd` 免键盘自动登录；`sudo` 密码同为 `omarchy`，进桌面后建议 `passwd` 修改）。
 - **中文与输入法**：已预置 `zh-CN` 简体中文界面、`cn` 国内软件源（`pkgs.omarchy.cn` / `arm-stable-mirror.omarchy.cn`）、`jade-horse` 主题与 `fcitx5` 中文输入法。如需切换英文可执行 `omarchy-language en`。

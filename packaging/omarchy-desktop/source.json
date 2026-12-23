@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "release": {
-    "distribution": "Omarchy 4.6.1 (Arch Linux ARM)",
-    "omarchy_version": "4.6.1",
+    "distribution": "Omarchy 4.6.2 (Arch Linux ARM)",
+    "omarchy_version": "4.6.2",
     "device": "OPPO Pad 4 Pro (OPD2409 / erhai)",
     "architecture": "aarch64",
-    "desktop": "Hyprland + Quickshell (Omarchy 4.6.1 Wayland)"
+    "desktop": "Hyprland + Quickshell (Omarchy 4.6.2 Wayland)"
   },
   "rootfs_tarball": {
     "file": "ArchLinuxARM-aarch64-latest.tar.gz",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Assemble an Omarchy 4.6.1 (Arch Linux ARM) rootfs.squashfs for OPPO Pad 4 Pro (OPD2409)."""
+"""Assemble an Omarchy 4.6.2 (Arch Linux ARM) rootfs.squashfs for OPPO Pad 4 Pro (OPD2409)."""
 import argparse
 import errno
 import io
@@ -149,10 +149,23 @@ def main():
         die(f'Expected rootfs output missing: {rootfs}')
     shutil.rmtree(repo_dir, ignore_errors=True)
 
+    installed = dict(
+        line.split(' ', 1) for line in (out_dir / 'rootfs-packages.txt').read_text().splitlines() if ' ' in line
+    )
+    omarchy_version = installed.get('omarchy', '').rsplit('-', 1)[0]
+    expected_version = lock['release']['omarchy_version']
+    if omarchy_version != expected_version:
+        die(f'Installed omarchy {omarchy_version!r} does not match source.json {expected_version!r}; update the pinned version')
+    project_version = next(
+        line.strip()
+        for line in (ARCH_REPO / 'packaging/VERSION').read_text().splitlines()
+        if line.strip() and not line.startswith('#')
+    )
+
     manifest = {
         'status': 'OFFLINE_CANDIDATE',
         'release': lock['release'],
-        'project_version': (ARCH_REPO / 'packaging/VERSION').read_text().strip(),
+        'project_version': project_version,
         'username': args.username,
         'hostname': args.hostname,
         'elapsed_seconds': elapsed,
@@ -162,7 +175,7 @@ def main():
         'device_packages': selected,
     }
     (out_dir / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-    print(f'Omarchy 4.6.1 rootfs ready: {rootfs} ({rootfs.stat().st_size / (1024**3):.2f} GiB, {elapsed}s)', flush=True)
+    print(f'Omarchy {omarchy_version} rootfs ready: {rootfs} ({rootfs.stat().st_size / (1024**3):.2f} GiB, {elapsed}s)', flush=True)
 
 
 if __name__ == '__main__':

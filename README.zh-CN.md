@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-为 **OPPO Pad 4 Pro（`OPD2409`，代号 `erhai`，骁龙 8 至尊版 / SM8750P，`oplusboot.prjname=24924`）** 打造的完整 **Omarchy 4.6.1**（Arch Linux ARM `aarch64` + Hyprland 0.57.2 + Quickshell）适配工程、构建工具链与双系统刷机教程（同时兼容一加平板 2 Pro `OPD2413` / `prjname=24926`）。
+为 **OPPO Pad 4 Pro（`OPD2409`，代号 `erhai`，骁龙 8 至尊版 / SM8750P，`oplusboot.prjname=24924`）** 打造的完整 **Omarchy 4.6.2**（Arch Linux ARM `aarch64` + Hyprland 0.57.2 + Quickshell）适配工程、构建工具链与双系统刷机教程（同时兼容一加平板 2 Pro `OPD2413` / `prjname=24926`）。
 
 > **实机验证通过**：已在 **OPPO Pad 4 Pro（`OPD2409`，512 GB UFS 4.0 / 16 GB 内存，ColorOS 16 `OPD2409_16.0.10.600`）** 实机一次点亮并全部功能正常工作——包括**强解 BL、没有 Bootloader Fastboot / 工程 ABL** 的机器，也已通过本仓库提供的 **`fastbootd`（`fbd`）+ KernelSU** 方案实机验证跑通！
 
@@ -12,7 +12,7 @@
 
 | 子系统 | 状态 | 适配说明 |
 |---|---|---|
-| **桌面与系统** | ✅ 已实机验证 | 官方 **Omarchy 4.6.1**（`omarchy-4.6.1-1`、`omarchy-settings-4.6.1-1`、Hyprland 0.57.2、Quickshell、`greetd` 自动登录） |
+| **桌面与系统** | ✅ 已实机验证 | 官方 **Omarchy 4.6.2**（`omarchy-4.6.2-1`、`omarchy-settings-4.6.2-1`、Hyprland 0.57.2、Quickshell、`greetd` 自动登录） |
 | **Linux 内核** | ✅ 已实机验证 | `yzddmr6/linux-sm8750`（`v7.4-rc2`, `e87020348141`）+ `chinaozy` 7 个社区补丁（HDMI codec、ASoC 6 扬声器、CPS8601 手写笔无线充电、NT36536 `pen_type`） |
 | **显示与 GPU** | ✅ 已实机验证 | 3392×2400（`DSI-1` `2x` HiDPI 缩放）+ Adreno 830 定制 Mesa 26.2.6（`erhai-mesa`, `glvnd=enabled`, Freedreno / Turnip Vulkan 1.4）+ Chrome 专属 Wayland 花屏修复（`/usr/bin/erhai-google-chrome`） |
 | **视频硬解** | ✅ 已实机验证 | 高通 Iris VPU 3.5 VA-API 硬件解码（`erhai-iris-vaapi` + `erhai-video-defaults`） |
@@ -49,7 +49,7 @@
 |---|---|---|
 | **刷机与双系统完整教程**（含路线 A `fbd` 强解实机流程 + 路线 B 工程 ABL 流程 + 救援回滚） | [docs/FLASHING.zh-CN.md](docs/FLASHING.zh-CN.md) | [docs/FLASHING.md](docs/FLASHING.md) |
 | **从零构建刷机包教程**（WSL2 / Ubuntu Linux 全流程编译） | [docs/BUILDING.zh-CN.md](docs/BUILDING.zh-CN.md) | [docs/BUILDING.md](docs/BUILDING.md) |
-| **硬件差异与 Omarchy 4.6.1 适配技术说明** | [docs/ADAPTATION.zh-CN.md](docs/ADAPTATION.zh-CN.md) | [docs/ADAPTATION.md](docs/ADAPTATION.md) |
+| **硬件差异与 Omarchy 4.6.2 适配技术说明** | [docs/ADAPTATION.zh-CN.md](docs/ADAPTATION.zh-CN.md) | [docs/ADAPTATION.md](docs/ADAPTATION.md) |
 
 ---
 
@@ -63,7 +63,7 @@
 bash tools/build-all.sh
 ```
 
-脚本会自动编译 SM8750/erhai Linux 7.4-rc2 内核、ABL DTB、AVB 签名启动三件套、全部 14 个 `erhai-*.pkg.tar.zst`（含 Adreno 830 Mesa 26.2.6、Iris VA-API 硬解、高通 SSC 传感器）、完整版 Omarchy 4.6.1 `rootfs.squashfs`、`setup-boot.img` 以及 KernelSU 双系统切换模块 `erhai-switch-opd2409.zip`。
+脚本会自动编译 SM8750/erhai Linux 7.4-rc2 内核、ABL DTB、AVB 签名启动三件套、全部 14 个 `erhai-*.pkg.tar.zst`（含 Adreno 830 Mesa 26.2.6、Iris VA-API 硬解、高通 SSC 传感器）、完整版 Omarchy 4.6.2 `rootfs.squashfs`、`setup-boot.img` 以及 KernelSU 双系统切换模块 `erhai-switch-opd2409.zip`。
 
 ### 2. 刷入 OPPO Pad 4 Pro（`OPD2409`）
 
@@ -91,7 +91,7 @@ bash tools/build-all.sh
 ├── packaging/
 │   ├── VERSION                          # 项目发布版本号
 │   ├── installation.json                # 已验证的 OPD2409 / OPD2413 ColorOS 固件指纹
-│   ├── omarchy-desktop/source.json      # Omarchy 4.6.1 aarch64 全量包清单与国内/全球源
+│   ├── omarchy-desktop/source.json      # Omarchy 4.6.2 aarch64 全量包清单与国内/全球源
 │   ├── erhai-audio/                     # 扩展支持 Hyprland 的 6 扬声器声道旋转脚本
 │   ├── erhai-omarchy-support/           # 平板 Hyprland Lua 配置、屏幕键盘、自动旋转、Chrome 包装器与传感器重试
 │   ├── erhai-device-support/            # Arch 设备支持覆盖配置
@@ -115,7 +115,7 @@ bash tools/build-all.sh
 | [yzddmr6/linux-sm8750](https://github.com/yzddmr6/linux-sm8750) | SM8750P / `erhai` Linux `v7.4-rc2` 主线内核源码 |
 | [chinaozy/onepluspad-2pro-archlinuxarm](https://github.com/chinaozy/onepluspad-2pro-archlinuxarm) | Arch Linux ARM `.pkg.tar.zst` 打包框架（`glvnd=enabled` Mesa、Arch initramfs、硬件元包）与 7 个实机验证内核补丁（HDMI codec、ASoC、CPS8601 手写笔充电、NT36536 `pen_type`） |
 | [TheMojoMan/oneplus-erhai-omarchy](https://github.com/TheMojoMan/oneplus-erhai-omarchy) | 平板端 Omarchy 桌面交互参考（HiDPI 缩放、`squeekboard` 屏幕键盘与触控/手写笔旋转体验） |
-| [omacom/omarchy](https://github.com/omacom/omarchy) & [omacom/omarchy-iso](https://github.com/omacom/omarchy-iso) | 官方 **Omarchy 4.6.1**（`aarch64` 官方源、Hyprland Lua 配置、Quickshell、`zh-CN`/`cn` 本地化与镜像、`omarchy-provision-user`、`omarchy-system-login`） |
+| [omacom/omarchy](https://github.com/omacom/omarchy) & [omacom/omarchy-iso](https://github.com/omacom/omarchy-iso) | 官方 **Omarchy 4.6.2**（`aarch64` 官方源、Hyprland Lua 配置、Quickshell、`zh-CN`/`cn` 本地化与镜像、`omarchy-provision-user`、`omarchy-system-login`） |
 
 ---
 

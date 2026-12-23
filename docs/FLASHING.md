@@ -1,4 +1,4 @@
-# Flashing Omarchy 4.6.1 on OPPO Pad 4 Pro (`OPD2409`)
+# Flashing Omarchy 4.6.2 on OPPO Pad 4 Pro (`OPD2409`)
 
 **English** | [简体中文](FLASHING.zh-CN.md)
 
@@ -131,7 +131,7 @@ ext2simg "$WORK/images/linux_rootfs.raw" "$FLASH_OUT/linux_rootfs.simg"
 ext2simg "$WORK/images/linux_data.raw"   "$FLASH_OUT/linux_data.simg"
 ```
 
-### Step A6: Flash via `fastbootd`, Verify & Boot Omarchy 4.6.1
+### Step A6: Flash via `fastbootd`, Verify & Boot Omarchy 4.6.2
 
 ```bash
 # 1. Reboot into fastbootd, flash linux_rootfs & linux_data, reboot to Android, run erhai-switch verify
@@ -141,13 +141,13 @@ python3 tools/flash-via-fbd.py \
   --flash-dir flash-images \
   --phase flash
 
-# 2. Activate the signed Omarchy 4.6.1 boot triplet and reboot into Omarchy!
+# 2. Activate the signed Omarchy 4.6.2 boot triplet and reboot into Omarchy!
 python3 tools/flash-via-fbd.py \
   --serial "$SERIAL" \
   --phase switch
 ```
 
-Wait 15–30 seconds — your OPPO Pad 4 Pro boots straight into the **Omarchy 4.6.1** Hyprland desktop!
+Wait 15–30 seconds — your OPPO Pad 4 Pro boots straight into the **Omarchy 4.6.2** Hyprland desktop!
 
 ---
 
