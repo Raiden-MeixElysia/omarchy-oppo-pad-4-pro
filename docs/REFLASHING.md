@@ -15,7 +15,7 @@ For a tablet that already has `linux_rootfs` (or the macOS partitions of `oneplu
 | The generalized scripts as published here, end to end | **Not yet run on a tablet** |
 | 256 GB models, OPD2413 | **Not tested** |
 
-Read the dry run in step 4 before you apply it.
+Read the dry run in step 3 carefully before you apply it.
 
 ## You need
 
