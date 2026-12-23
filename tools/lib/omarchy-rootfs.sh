@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-only
-# Assemble an Omarchy 4.6.1 (Arch Linux ARM aarch64) rootfs.squashfs for OPPO Pad 4 Pro (OPD2409 / erhai).
+# Assemble an Omarchy 4.6.2 (Arch Linux ARM aarch64) rootfs.squashfs for OPPO Pad 4 Pro (OPD2409 / erhai).
 set -euo pipefail
 
 TARBALL=$1
@@ -157,7 +157,7 @@ run_in_root '
     pacman --disable-sandbox -Su --noconfirm
 '
 
-echo "Installing Omarchy 4.6.1 and base tablet runtime packages..."
+echo "Installing Omarchy 4.6.2 and base tablet runtime packages..."
 run_in_root '
     # Pre-install erhai-firmware so linux-firmware-qcom/atheros dependencies resolve cleanly
     if ls /work-repo/erhai-firmware-*.pkg.tar.zst >/dev/null 2>&1; then
@@ -174,7 +174,7 @@ run_in_root '
     rm -rf /work-repo
 '
 
-echo "Configuring Omarchy 4.6.1 (zh-CN, cn region, autologin, tablet Hyprland & services)..."
+echo "Configuring Omarchy 4.6.2 (zh-CN, cn region, autologin, tablet Hyprland & services)..."
 run_in_root '
     export OMARCHY_PATH=/usr/share/omarchy
     export OMARCHY_INSTALL="$OMARCHY_PATH/install"
@@ -205,7 +205,7 @@ EOF
         printf "\nconfdir /etc/chrony.d\n" >> /etc/chrony.conf
     fi
 
-    # 2. Run safe Omarchy 4.6.1 system configuration scripts (skip snapper/bootloader/keyring)
+    # 2. Run safe Omarchy 4.6.2 system configuration scripts (skip snapper/bootloader/keyring)
     for script in theme-system.sh browser-policy.sh increase-lockout-limit.sh lockscreen-pam.sh ssh-command-path.sh ssh-keepalive.sh docker.sh ntsync.sh language.sh region.sh; do
         if [ -f "$OMARCHY_INSTALL/config/$script" ]; then
             echo "  running Omarchy config/$script"
@@ -256,7 +256,7 @@ EOF
         fi
     done
 
-    # 6. Run official Omarchy 4.6.1 chroot user provisioning (theme, zh-CN, fcitx5, cn mirrors)
+    # 6. Run official Omarchy 4.6.2 chroot user provisioning (theme, zh-CN, fcitx5, cn mirrors)
     su - "$ERHAI_USER" -c "OMARCHY_SETUP_CONTEXT=iso-chroot OMARCHY_PATH=/usr/share/omarchy PATH=/usr/share/omarchy/bin:/usr/local/bin:/usr/bin:/bin omarchy-provision-user --first-install"
 
     # Ensure tablet Hyprland lua hook still present after provision-user
@@ -301,7 +301,7 @@ EOF
     systemctl disable systemd-timesyncd.service 2>/dev/null || true
     systemctl mask NetworkManager-wait-online.service omarchy-shutdown-ramfs.timer omarchy-shutdown-ramfs.service omarchy-provision-owner.service 2>/dev/null || true
 
-    # Make sure /etc/pacman.d/gnupg has 0755 permissions (Omarchy 4.6.1 fix)
+    # Make sure /etc/pacman.d/gnupg has 0755 permissions (Omarchy 4.6.2 fix)
     chmod 0755 /etc/pacman.d/gnupg
 '
 
@@ -327,6 +327,34 @@ for path in var/lib/erhai/bt-address var/lib/erhai/wifi-address \
 done
 : > "$ROOT/etc/machine-id"
 
+# The pacman master key made during assembly is locally trusted, so its secret half must never be
+# shared between devices. Drop it here and let every device generate its own on first boot.
+rm -f "$ROOT"/etc/pacman.d/gnupg/private-keys-v1.d/* "$ROOT"/etc/pacman.d/gnupg/openpgp-revocs.d/*
+cat > "$ROOT/etc/systemd/system/erhai-pacman-key-init.service" <<'EOF'
+[Unit]
+Description=Generate this device's own pacman master key
+ConditionPathExistsGlob=!/etc/pacman.d/gnupg/private-keys-v1.d/*.key
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pacman-key --init
+
+[Install]
+WantedBy=multi-user.target
+EOF
+mkdir -p "$ROOT/etc/systemd/system/multi-user.target.wants"
+ln -sf ../erhai-pacman-key-init.service "$ROOT/etc/systemd/system/multi-user.target.wants/erhai-pacman-key-init.service"
+# Arch Linux ARM ships a well-known root password; administration goes through sudo instead.
+sed -i 's|^root:[^:]*:|root:!:|' "$ROOT/etc/shadow"
+# Leftovers of the build host: its DNS server and its host name.
+rm -f "$ROOT/etc/resolv.conf"
+: > "$ROOT/etc/resolv.conf"
+rm -rf "$ROOT/home/$USERNAME/.config/pulse"
+if compgen -G "$ROOT/etc/ssh/ssh_host_*" >/dev/null; then
+    echo "SSH host keys leaked into generic rootfs" >&2
+    exit 1
+fi
+
 if [ ! -f "$ROOT/var/lib/erhai/switch/ubuntu/SHA256SUMS" ]; then
     echo "Missing staged boot triplet under /var/lib/erhai/switch/ubuntu" >&2
     exit 1
@@ -338,5 +366,5 @@ mounted_proc=0
 umount -R "$ROOT/dev" 2>/dev/null || umount -l "$ROOT/dev"
 mounted_dev=0
 
-echo "Building Omarchy 4.6.1 rootfs.squashfs (zstd, -processors $JOBS)..."
+echo "Building Omarchy 4.6.2 rootfs.squashfs (zstd, -processors $JOBS)..."
 mksquashfs "$ROOT" "$WORK_DIR/rootfs.squashfs" -noappend -comp zstd -processors "$JOBS" -no-progress

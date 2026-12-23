@@ -1,4 +1,4 @@
-# Flashing Omarchy 4.6.1 on OPPO Pad 4 Pro (`OPD2409`)
+# Flashing Omarchy 4.6.2 on OPPO Pad 4 Pro (`OPD2409`)
 
 **English** | [简体中文](FLASHING.zh-CN.md)
 
@@ -63,16 +63,17 @@ This backs up and SHA-256 verifies:
 
 ### Step A3: Partition UFS Storage & Wipe `userdata` in `fastbootd`
 
-Default 512 GB layout reserves **24 GiB** for Android `userdata` (comfortable ColorOS 16 headroom), **80 GiB** for Omarchy `/` (`linux_rootfs`), and gives all remaining space (**~355.9 GiB**) to Omarchy `/home` (`linux_data`) — **~435.9 GiB (≈ 468.0 GB)** total for Omarchy!
+Default 512 GB layout reserves **24 GiB** for Android `userdata` (comfortable ColorOS 16 headroom), **40 GiB** for Omarchy `/` (`linux_rootfs`), and gives all remaining space (**~395.9 GiB**) to Omarchy `/home` (`linux_data`) — **~435.9 GiB (≈ 468.0 GB)** total for Omarchy!
 
 1. **Dry-run first** (prints exact sector geometry, writes nothing):
    ```bash
    python3 tools/flash-via-fbd.py \
      --serial "$SERIAL" \
      --backup-dir device-backup \
-     --android-gib 24 --root-gib 80 \
+     --android-gib 24 --root-gib 40 \
      --phase partition
    ```
+   The start and end sectors are always computed from your tablet's own partition table, so 12 GB and 16 GB RAM models need no manual conversion.
    *(For 256 GB models, adjust e.g. `--android-gib 24 --root-gib 60` or `--android-gib 80 --root-gib 50`.)*
 
 2. **Apply GPT split & erase `userdata` / `metadata` in `fastbootd`**:
@@ -80,7 +81,7 @@ Default 512 GB layout reserves **24 GiB** for Android `userdata` (comfortable Co
    python3 tools/flash-via-fbd.py \
      --serial "$SERIAL" \
      --backup-dir device-backup \
-     --android-gib 24 --root-gib 80 \
+     --android-gib 24 --root-gib 40 \
      --phase partition --erase-android
    ```
    The script atomically updates `/dev/block/sda` via `/system/bin/sgdisk`, runs `sgdisk --verify`, immediately reboots into `fastbootd` so the recovery kernel loads the new GPT, verifies `fastbootd` reports the exact new sizes for `userdata`, `linux_rootfs`, and `linux_data`, erases `userdata` and `metadata`, and reboots into fresh ColorOS 16.
@@ -101,9 +102,9 @@ Default 512 GB layout reserves **24 GiB** for Android `userdata` (comfortable Co
 
 ### Step A5: Synthesize Private ext4 Sparse Images in WSL2 / Linux
 
-> **WSL2 Performance Tip**: Place `$WORK` on native WSL ext4 (e.g. `~/oppomarchy-install`), **not** `/mnt/c` or `/mnt/e`, so `mke2fs` on a ~356 GiB sparse `linux_data.raw` completes in seconds without materializing hundreds of gigabytes on Windows NTFS.
+> **WSL2 Performance Tip**: Place `$WORK` on native WSL ext4 (e.g. `~/oppomarchy-install`), **not** `/mnt/c` or `/mnt/e`, so `mke2fs` on a ~396 GiB sparse `linux_data.raw` completes in seconds without materializing hundreds of gigabytes on Windows NTFS.
 
-Read the exact partition byte sizes of `linux_rootfs` and `linux_data` from your tablet (for the default 512 GB `24 GiB / 80 GiB` layout on OPD2409, they are `85899345920` and `382109462528`), then run in WSL / Linux:
+Read the exact partition byte sizes of `linux_rootfs` and `linux_data` from your tablet (for the default 512 GB `24 GiB / 40 GiB` layout on OPD2409, they are `42949672960` and `425059135488`), then run in WSL / Linux:
 
 ```bash
 export SERIAL=<YOUR_OPD2409_SERIAL>
@@ -111,8 +112,8 @@ export WORK="$HOME/oppomarchy-install"
 export BACKUP="/path/to/device-backup"
 export REL="/path/to/release"
 export FLASH_OUT="/path/to/flash-images"
-export ROOT_BYTES=85899345920    # adjust if your --root-gib differs
-export DATA_BYTES=382109462528   # check via: adb -s $SERIAL exec-out su -c 'blockdev --getsize64 /dev/block/by-name/linux_data'
+export ROOT_BYTES=42949672960    # adjust if your --root-gib differs
+export DATA_BYTES=425059135488   # check via: adb -s $SERIAL exec-out su -c 'blockdev --getsize64 /dev/block/by-name/linux_data'
 
 rm -rf "$WORK" && mkdir -p "$WORK/android" "$WORK/soc0" "$FLASH_OUT"
 cp "$BACKUP/boot_a.img" "$WORK/android/boot.img"
@@ -131,7 +132,7 @@ ext2simg "$WORK/images/linux_rootfs.raw" "$FLASH_OUT/linux_rootfs.simg"
 ext2simg "$WORK/images/linux_data.raw"   "$FLASH_OUT/linux_data.simg"
 ```
 
-### Step A6: Flash via `fastbootd`, Verify & Boot Omarchy 4.6.1
+### Step A6: Flash via `fastbootd`, Verify & Boot Omarchy 4.6.2
 
 ```bash
 # 1. Reboot into fastbootd, flash linux_rootfs & linux_data, reboot to Android, run erhai-switch verify
@@ -141,13 +142,13 @@ python3 tools/flash-via-fbd.py \
   --flash-dir flash-images \
   --phase flash
 
-# 2. Activate the signed Omarchy 4.6.1 boot triplet and reboot into Omarchy!
+# 2. Activate the signed Omarchy 4.6.2 boot triplet and reboot into Omarchy!
 python3 tools/flash-via-fbd.py \
   --serial "$SERIAL" \
   --phase switch
 ```
 
-Wait 15–30 seconds — your OPPO Pad 4 Pro boots straight into the **Omarchy 4.6.1** Hyprland desktop!
+Wait 15–30 seconds — your OPPO Pad 4 Pro boots straight into the **Omarchy 4.6.2** Hyprland desktop!
 
 ---
 

@@ -563,7 +563,7 @@ def main():
             },
             'erhai-omarchy-support': {
                 'arch': 'any',
-                'pkgdesc': 'OPPO Pad 4 Pro (OPD2409 / erhai) tablet integration for Omarchy 4.6.1 (Hyprland)',
+                'pkgdesc': 'OPPO Pad 4 Pro (OPD2409 / erhai) tablet integration for Omarchy 4.6.2 (Hyprland)',
                 'depends': (
                     'omarchy',
                     'hyprland',
@@ -572,6 +572,7 @@ def main():
                     'python',
                     'python-gobject',
                     'erhai-device-support',
+                    'erhai-mesa>=26.2.6+erhai16-2',
                 ),
                 'install': load_install_script('erhai-omarchy-support'),
             },
@@ -606,7 +607,7 @@ def main():
             },
             'erhai-device': {
                 'arch': 'aarch64',
-                'pkgdesc': 'OPPO Pad 4 Pro (OPD2409 / erhai) Omarchy 4.6.1 metapackage',
+                'pkgdesc': 'OPPO Pad 4 Pro (OPD2409 / erhai) Omarchy 4.6.2 metapackage',
                 'depends': (
                     'erhai-release-notifier',
                     'erhai-device-support',

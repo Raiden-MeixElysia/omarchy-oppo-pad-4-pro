@@ -1,4 +1,4 @@
-# 从源码构建 OPPO Pad 4 Pro 版 Omarchy 4.6.1 刷机包
+# 从源码构建 OPPO Pad 4 Pro 版 Omarchy 4.6.2 刷机包
 
 [English](BUILDING.md) | **简体中文**
 
@@ -70,7 +70,7 @@ git -C kernel/linux am "$PWD"/patches/kernel/*.patch
 如果使用 **Ubuntu 26.04（`resolute`）** 而非 24.04（`noble`），有两个版本差异需要留意：
 
 1. **锁定版 Rust 1.85 / LLVM 18 工具链**：Ubuntu 26.04 默认提供 `libxml2.so.16` 与 `libicuuc.so.76`，而内置 LLVM 18 依赖 `libxml2.so.2` 与 `libicuuc.so.74`。将 Ubuntu 24.04 的 `libxml2` 和 `libicu74` `.deb` 解压至 `cache/tools/rust-toolchain/` 即可隔离满足依赖，不影响宿主系统。
-2. **Mesa 26.2.6 的 `wayland-scanner` 版本校验**：Omarchy 4.6.1 的 Arch Linux ARM 仓库已升级至 `wayland 1.26.0`，Ubuntu 26.04 宿主为 `1.24.0`。可在 `/usr/local/bin/wayland-scanner` 和 `/usr/local/lib/pkgconfig/wayland-scanner.pc`（声明 `Version: 1.26.0`）桥接调用 `out/arch-mesa-build/sysroot/root/usr/bin/wayland-scanner`（通过 `qemu-aarch64 -L` 运行）。
+2. **Mesa 26.2.6 的 `wayland-scanner` 版本校验**：Omarchy 4.6.2 的 Arch Linux ARM 仓库已升级至 `wayland 1.26.0`，Ubuntu 26.04 宿主为 `1.24.0`。可在 `/usr/local/bin/wayland-scanner` 和 `/usr/local/lib/pkgconfig/wayland-scanner.pc`（声明 `Version: 1.26.0`）桥接调用 `out/arch-mesa-build/sysroot/root/usr/bin/wayland-scanner`（通过 `qemu-aarch64 -L` 运行）。
 
 ---
 

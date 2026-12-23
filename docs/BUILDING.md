@@ -1,4 +1,4 @@
-# Building Omarchy 4.6.1 for OPPO Pad 4 Pro From Source
+# Building Omarchy 4.6.2 for OPPO Pad 4 Pro From Source
 
 **English** | [简体中文](BUILDING.zh-CN.md)
 
@@ -70,7 +70,7 @@ git -C kernel/linux am "$PWD"/patches/kernel/*.patch
 If building on **Ubuntu 26.04 (`resolute`)** instead of Ubuntu 24.04 (`noble`), two minor version differences are handled easily:
 
 1. **Pinned Rust 1.85 / LLVM 18 toolchain (`prepare-inputs.py`)**: Ubuntu 26.04 ships `libxml2.so.16` and `libicuuc.so.76`, whereas LLVM 18 expects `libxml2.so.2` and `libicuuc.so.74`. Extract Ubuntu 24.04's `libxml2` and `libicu74` `.deb` libraries into `cache/tools/rust-toolchain/` so `bindgen` works without touching system libraries.
-2. **Mesa 26.2.6 `wayland-scanner` version lock**: Arch Linux ARM in Omarchy 4.6.1 ships `wayland 1.26.0`, while Ubuntu 26.04 ships `wayland-scanner 1.24.0`. Bridge `/usr/local/bin/wayland-scanner` (and `/usr/local/lib/pkgconfig/wayland-scanner.pc` with `Version: 1.26.0`) to execute the Arch sysroot's `wayland-scanner 1.26.0` via `qemu-aarch64 -L out/arch-mesa-build/sysroot/root`.
+2. **Mesa 26.2.6 `wayland-scanner` version lock**: Arch Linux ARM in Omarchy 4.6.2 ships `wayland 1.26.0`, while Ubuntu 26.04 ships `wayland-scanner 1.24.0`. Bridge `/usr/local/bin/wayland-scanner` (and `/usr/local/lib/pkgconfig/wayland-scanner.pc` with `Version: 1.26.0`) to execute the Arch sysroot's `wayland-scanner 1.26.0` via `qemu-aarch64 -L out/arch-mesa-build/sysroot/root`.
 
 ---
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Install Omarchy 4.6.1 onto OPPO Pad 4 Pro (OPD2409) or OnePlus Pad 2 Pro (OPD2413).
+"""Install Omarchy 4.6.2 onto OPPO Pad 4 Pro (OPD2409) or OnePlus Pad 2 Pro (OPD2413).
 
 Delegates device backup, sparse image flashing, and recovery to upstream's verified
 Installer while adding OPD2409 support, optional --allow-untested-firmware, KernelSU/Magisk

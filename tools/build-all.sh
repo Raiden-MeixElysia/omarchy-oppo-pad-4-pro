@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-only
-# Reproducible end-to-end build script for OPPO Pad 4 Pro (OPD2409 / erhai) + Omarchy 4.6.1.
+# Reproducible end-to-end build script for OPPO Pad 4 Pro (OPD2409 / erhai) + Omarchy 4.6.2.
 # Run inside WSL (Ubuntu 24.04/26.04) or native Linux x86_64 with qemu-aarch64 binfmt_misc.
 set -euo pipefail
 
@@ -17,7 +17,7 @@ HOSTNAME_STR="${OPPOMARCHY_HOST:-oppomarchy}"
 export ERHAI_UPSTREAM="$UPSTREAM_DIR"
 export ERHAI_WORKSPACE="$WORK_DIR"
 
-echo "=== Oppomarchy 4.6.1 Build ==="
+echo "=== Oppomarchy 4.6.2 Build ==="
 echo "  Project  : $PROJECT_DIR"
 echo "  Workspace: $WORK_DIR"
 echo "  Upstream : $UPSTREAM_DIR"
@@ -76,7 +76,7 @@ python3 tools/build-iris-vaapi.py --output out/arch-iris-vaapi --jobs "$JOBS"
 SENSORS_JOBS=$(( JOBS > 16 ? 16 : JOBS ))
 python3 tools/build-sensors.py --output out/arch-sensor-packages --jobs "$SENSORS_JOBS"
 
-# 8. Assemble Omarchy 4.6.1 rootfs.squashfs
+# 8. Assemble Omarchy 4.6.2 rootfs.squashfs
 PKG_ARGS=()
 for pkg in \
     out/arch-device-packages/*.pkg.tar.zst \

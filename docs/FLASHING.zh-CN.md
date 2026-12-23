@@ -1,4 +1,4 @@
-# OPPO Pad 4 Pro（`OPD2409`）刷入 Omarchy 4.6.1 完整教程
+# OPPO Pad 4 Pro（`OPD2409`）刷入 Omarchy 4.6.2 完整教程
 
 [English](FLASHING.md) | **简体中文**
 
@@ -61,16 +61,17 @@ python3 tools/flash-via-fbd.py \
 
 ### 步骤 A3：划分双系统分区并在 `fbd` 中擦除 `userdata` / `metadata`
 
-512 GB 机型默认保留 **24 GiB** 给 Android `userdata`（实测 ColorOS 16 首启仅用 3.8 GB，余量充裕）、**80 GiB** 给 Omarchy `/`（`linux_rootfs`），剩余约 **355.9 GiB** 全部给 Omarchy `/home`（`linux_data`）——**Omarchy 合计可用约 `435.9 GiB`（≈ `468.0 GB`）**！
+512 GB 机型默认保留 **24 GiB** 给 Android `userdata`（实测 ColorOS 16 首启仅用 3.8 GB，余量充裕）、**40 GiB** 给 Omarchy `/`（`linux_rootfs`），剩余约 **395.9 GiB** 全部给 Omarchy `/home`（`linux_data`）——**Omarchy 合计可用约 `435.9 GiB`（≈ `468.0 GB`）**！
 
 1. **先 Dry-Run 预览精确分区方案**（不写入任何数据）：
    ```bash
    python3 tools/flash-via-fbd.py \
      --serial "$SERIAL" \
      --backup-dir device-backup \
-     --android-gib 24 --root-gib 80 \
+     --android-gib 24 --root-gib 40 \
      --phase partition
    ```
+   起止扇区由脚本读取平板真实分区表自动计算，12 GB 与 16 GB 内存版都不用手动换算。
    *（256 GB 机型可按需调整，例如 `--android-gib 24 --root-gib 60` 或 `--android-gib 80 --root-gib 50`。）*
 
 2. **确认无误后正式分区并进入 `fbd` 擦除 Android 数据**：
@@ -78,7 +79,7 @@ python3 tools/flash-via-fbd.py \
    python3 tools/flash-via-fbd.py \
      --serial "$SERIAL" \
      --backup-dir device-backup \
-     --android-gib 24 --root-gib 80 \
+     --android-gib 24 --root-gib 40 \
      --phase partition --erase-android
    ```
    脚本会自动调用平板 `/system/bin/sgdisk` 写入新 GPT 并执行 `sgdisk --verify` 校验 → 立即重启进 `fastbootd` 让内核重读新分区表 → 核对 `userdata` / `linux_rootfs` / `linux_data` 精确字节数 → 擦除 `userdata` 与 `metadata` → 重启进入全新的 ColorOS 16。
@@ -99,9 +100,9 @@ python3 tools/flash-via-fbd.py \
 
 ### 步骤 A5：在 WSL2 / Linux 中合成含本机传感器校准的 sparse 镜像
 
-> **WSL2 关键提示**：请务必把 `$WORK` 放在 WSL 原生 ext4 目录（如 `$HOME/oppomarchy-install`），**不要放在 `/mnt/c` 或 `/mnt/e`**，否则在 Windows NTFS 上对 ~356 GiB 的 sparse 镜像执行 `mke2fs` 会非常慢甚至占满硬盘。
+> **WSL2 关键提示**：请务必把 `$WORK` 放在 WSL 原生 ext4 目录（如 `$HOME/oppomarchy-install`），**不要放在 `/mnt/c` 或 `/mnt/e`**，否则在 Windows NTFS 上对 ~396 GiB 的 sparse 镜像执行 `mke2fs` 会非常慢甚至占满硬盘。
 
-在 WSL2 / Linux 中执行（请确认 `ROOT_BYTES` 和 `DATA_BYTES` 与你平板实际分区字节数一致；512 GB 默认 `24G / 80G` 即为 `85899345920` 与 `382109462528`）：
+在 WSL2 / Linux 中执行（请确认 `ROOT_BYTES` 和 `DATA_BYTES` 与你平板实际分区字节数一致；512 GB 默认 `24G / 40G` 即为 `42949672960` 与 `425059135488`）：
 
 ```bash
 export SERIAL=<你的OPD2409序列号>
@@ -109,8 +110,8 @@ export WORK="$HOME/oppomarchy-install"
 export BACKUP="/mnt/e/Oppomarchy/device-backup"
 export REL="/mnt/e/Oppomarchy/release"
 export FLASH_OUT="/mnt/e/Oppomarchy/flash-images"
-export ROOT_BYTES=85899345920
-export DATA_BYTES=382109462528   # 可用 adb -s $SERIAL exec-out su -c 'blockdev --getsize64 /dev/block/by-name/linux_data' 核对
+export ROOT_BYTES=42949672960
+export DATA_BYTES=425059135488   # 可用 adb -s $SERIAL exec-out su -c 'blockdev --getsize64 /dev/block/by-name/linux_data' 核对
 
 rm -rf "$WORK" && mkdir -p "$WORK/android" "$WORK/soc0" "$FLASH_OUT"
 cp "$BACKUP/boot_a.img" "$WORK/android/boot.img"
@@ -139,13 +140,13 @@ python3 tools/flash-via-fbd.py \
   --flash-dir flash-images \
   --phase flash
 
-# 2. 写入 AVB 签名的 Omarchy 4.6.1 启动三件套并重启进入 Omarchy！
+# 2. 写入 AVB 签名的 Omarchy 4.6.2 启动三件套并重启进入 Omarchy！
 python3 tools/flash-via-fbd.py \
   --serial "$SERIAL" \
   --phase switch
 ```
 
-等待约 15–30 秒，平板将直接点亮并自动登录进入 **Omarchy 4.6.1** 桌面！
+等待约 15–30 秒，平板将直接点亮并自动登录进入 **Omarchy 4.6.2** 桌面！
 
 ---
 
@@ -202,7 +203,7 @@ python3 tools/flash-via-fbd.py \
 
 ---
 
-## 首次进入 Omarchy 4.6.1 与日常操作
+## 首次进入 Omarchy 4.6.2 与日常操作
 
 - **默认账户**：`omarchy` / `omarchy`（已配置 `greetd` 免键盘自动登录；`sudo` 密码同为 `omarchy`，进桌面后建议 `passwd` 修改）。
 - **中文与输入法**：已预置 `zh-CN` 简体中文界面、`cn` 国内软件源（`pkgs.omarchy.cn` / `arm-stable-mirror.omarchy.cn`）、`jade-horse` 主题与 `fcitx5` 中文输入法。如需切换英文可执行 `omarchy-language en`。
